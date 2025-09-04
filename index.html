@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Servo Motor Sizing Tool - 2025 Edition</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header class="app-header">
+            <h1>Modern Servo Motor Sizing Tool - 2025 Edition</h1>
+            <div class="units-toggle">
+                <label class="toggle-label">
+                    <input type="checkbox" id="unitsToggle" class="toggle-input">
+                    <span class="toggle-slider"></span>
+                    <span class="toggle-text">Imperial Units</span>
+                </label>
+            </div>
+        </header>
+
+        <div class="progress-bar">
+            <div class="progress-steps">
+                <div class="step active" data-step="1">
+                    <div class="step-number">1</div>
+                    <div class="step-title">Setup</div>
+                </div>
+                <div class="step" data-step="2">
+                    <div class="step-number">2</div>
+                    <div class="step-title">Motion</div>
+                </div>
+                <div class="step" data-step="3">
+                    <div class="step-number">3</div>
+                    <div class="step-title">Load</div>
+                </div>
+                <div class="step" data-step="4">
+                    <div class="step-number">4</div>
+                    <div class="step-title">Calculate</div>
+                </div>
+                <div class="step" data-step="5">
+                    <div class="step-number">5</div>
+                    <div class="step-title">Motors</div>
+                </div>
+                <div class="step" data-step="6">
+                    <div class="step-number">6</div>
+                    <div class="step-title">Verify</div>
+                </div>
+            </div>
+        </div>
+
+        <main class="app-main">
+            <!-- Step 1: Application Setup -->
+            <section class="tab-content active" data-tab="1">
+                <div class="card">
+                    <div class="card__header">
+                        <h2>Application Setup</h2>
+                    </div>
+                    <div class="card__body">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="applicationType">Application Type</label>
+                                <select id="applicationType" class="form-control">
+                                    <option value="Linear Horizontal">Linear Horizontal</option>
+                                    <option value="Linear Vertical">Linear Vertical</option>
+                                    <option value="Rotary Direct Drive">Rotary Direct Drive</option>
+                                    <option value="Rotary with Gearbox">Rotary with Gearbox</option>
+                                    <option value="Multi-axis System">Multi-axis System</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="accuracy">Required Positioning Accuracy</label>
+                                <div class="input-group">
+                                    <input type="number" id="accuracy" class="form-control" value="0.1" step="0.01">
+                                    <span class="input-unit" id="accuracyUnit">mm</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="tempRange">Operating Temperature Range</label>
+                                <div class="input-group">
+                                    <input type="text" id="tempRange" class="form-control" value="0 to 40" placeholder="0 to 40">
+                                    <span class="input-unit">°C</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="ipRating">IP Rating Requirements</label>
+                                <select id="ipRating" class="form-control">
+                                    <option value="IP20">IP20 - Standard Industrial</option>
+                                    <option value="IP54">IP54 - Dust & Water Protected</option>
+                                    <option value="IP65">IP65 - Dust Tight & Water Jet Protected</option>
+                                    <option value="IP67">IP67 - Waterproof</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="safetyRequired">
+                                <span class="checkmark"></span>
+                                Safety Requirements (SIL3/PLe required)
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 2: Motion Profile -->
+            <section class="tab-content" data-tab="2">
+                <div class="card">
+                    <div class="card__header">
+                        <h2>Motion Profile</h2>
+                    </div>
+                    <div class="card__body">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="motionType">Motion Type</label>
+                                <select id="motionType" class="form-control">
+                                    <option value="Point-to-point">Point-to-point</option>
+                                    <option value="Continuous path">Continuous path</option>
+                                    <option value="Cyclic operation">Cyclic operation</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="maxSpeed">Maximum Speed</label>
+                                <div class="input-group">
+                                    <input type="number" id="maxSpeed" class="form-control" value="1000" step="1">
+                                    <span class="input-unit" id="speedUnit">RPM</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="accelTime">Acceleration Time</label>
+                                <div class="input-group">
+                                    <input type="number" id="accelTime" class="form-control" value="0.5" step="0.1">
+                                    <span class="input-unit">s</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="decelTime">Deceleration Time</label>
+                                <div class="input-group">
+                                    <input type="number" id="decelTime" class="form-control" value="0.5" step="0.1">
+                                    <span class="input-unit">s</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="dwellTime">Dwell Time</label>
+                                <div class="input-group">
+                                    <input type="number" id="dwellTime" class="form-control" value="1.0" step="0.1">
+                                    <span class="input-unit">s</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="sCurve">S-Curve (Jerk Limitation)</label>
+                                <div class="slider-container">
+                                    <input type="range" id="sCurve" class="slider" min="0" max="100" value="50">
+                                    <span class="slider-value">50%</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="chart-section">
+                            <h3>Duty Cycle Visualization</h3>
+                            <div class="chart-container" style="position: relative; height: 300px;">
+                                <canvas id="dutyCycleChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 3: Load Characteristics -->
+            <section class="tab-content" data-tab="3">
+                <div class="card">
+                    <div class="card__header">
+                        <h2>Load Characteristics</h2>
+                    </div>
+                    <div class="card__body">
+                        <div class="form-grid">
+                            <div class="form-group">
+                                <label class="form-label" for="loadMass">Load Mass/Inertia</label>
+                                <div class="input-group">
+                                    <input type="number" id="loadMass" class="form-control" value="10" step="0.1">
+                                    <select id="massUnit" class="form-control unit-selector">
+                                        <option value="kg">kg</option>
+                                        <option value="lb">lb</option>
+                                        <option value="kg·m²">kg·m²</option>
+                                        <option value="lb·in²">lb·in²</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="frictionCoeff">Friction Coefficient</label>
+                                <div class="slider-container">
+                                    <input type="range" id="frictionCoeff" class="slider" min="1" max="500" value="150">
+                                    <span class="slider-value">0.150</span>
+                                </div>
+                                <select id="frictionPreset" class="form-control">
+                                    <option value="custom">Custom</option>
+                                    <option value="0.15">Steel on Steel (lubricated)</option>
+                                    <option value="0.002">Linear bearings</option>
+                                    <option value="0.05">Ball screws</option>
+                                    <option value="0.1">Gear systems</option>
+                                    <option value="0.03">Belts and pulleys</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="externalForces">External Forces</label>
+                                <div class="input-group">
+                                    <input type="number" id="externalForces" class="form-control" value="0" step="0.1">
+                                    <span class="input-unit" id="forceUnit">N</span>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="gearRatio">Gearing Ratio</label>
+                                <div class="input-group">
+                                    <input type="number" id="gearRatio" class="form-control" value="1" step="0.1" min="0.1">
+                                    <span class="input-unit">:1</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="form-group" id="gravitySection" style="display: none;">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="gravityCompensation">
+                                <span class="checkmark"></span>
+                                Gravity Compensation Required
+                            </label>
+                            <div class="input-group" id="gravityAngleGroup" style="display: none;">
+                                <label class="form-label" for="gravityAngle">Angle from Horizontal</label>
+                                <input type="number" id="gravityAngle" class="form-control" value="90" step="1" min="0" max="90">
+                                <span class="input-unit">°</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 4: Calculations -->
+            <section class="tab-content" data-tab="4">
+                <div class="card">
+                    <div class="card__header">
+                        <h2>Real-time Calculations</h2>
+                        <div class="safety-factor-container">
+                            <label class="form-label" for="safetyFactor">Safety Factor</label>
+                            <div class="slider-container">
+                                <input type="range" id="safetyFactor" class="slider" min="120" max="300" value="150">
+                                <span class="slider-value">1.5</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card__body">
+                        <div class="calculations-grid">
+                            <div class="calc-item">
+                                <h4>Peak Torque Required</h4>
+                                <div class="calc-value">
+                                    <span id="peakTorqueNm">0</span> Nm
+                                    <span class="calc-secondary">(<span id="peakTorqueLbIn">0</span> lb-in)</span>
+                                </div>
+                            </div>
+                            <div class="calc-item">
+                                <h4>RMS Torque Required</h4>
+                                <div class="calc-value">
+                                    <span id="rmsTorqueNm">0</span> Nm
+                                    <span class="calc-secondary">(<span id="rmsTorqueLbIn">0</span> lb-in)</span>
+                                </div>
+                            </div>
+                            <div class="calc-item">
+                                <h4>Required Power</h4>
+                                <div class="calc-value">
+                                    <span id="powerKW">0</span> kW
+                                    <span class="calc-secondary">(<span id="powerHP">0</span> HP)</span>
+                                </div>
+                            </div>
+                            <div class="calc-item">
+                                <h4>Load Inertia (Reflected)</h4>
+                                <div class="calc-value">
+                                    <span id="reflectedInertia">0</span> kg·m²
+                                </div>
+                            </div>
+                            <div class="calc-item">
+                                <h4>Recommended Motor Inertia</h4>
+                                <div class="calc-value">
+                                    <span id="motorInertiaMin">0</span> - <span id="motorInertiaMax">0</span> kg·m²
+                                </div>
+                            </div>
+                            <div class="calc-item">
+                                <h4>Required Acceleration</h4>
+                                <div class="calc-value">
+                                    <span id="acceleration">0</span> rad/s²
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 5: Motor Recommendations -->
+            <section class="tab-content" data-tab="5">
+                <div class="card">
+                    <div class="card__header">
+                        <h2>Motor Recommendations</h2>
+                    </div>
+                    <div class="card__body">
+                        <div class="table-container">
+                            <table class="recommendations-table">
+                                <thead>
+                                    <tr>
+                                        <th>Motor Type</th>
+                                        <th>Power Rating</th>
+                                        <th>Peak Torque</th>
+                                        <th>Continuous Torque</th>
+                                        <th>Max Speed</th>
+                                        <th>Rotor Inertia</th>
+                                        <th>Efficiency</th>
+                                        <th>Typical Applications</th>
+                                        <th>Suitability</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recommendationsTable">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Step 6: Performance Verification -->
+            <section class="tab-content" data-tab="6">
+                <div class="card">
+                    <div class="card__header">
+                        <h2>Performance Verification</h2>
+                    </div>
+                    <div class="card__body">
+                        <div class="verification-grid">
+                            <div class="chart-section">
+                                <h3>Torque-Speed Characteristics</h3>
+                                <div class="chart-container" style="position: relative; height: 300px;">
+                                    <canvas id="torqueSpeedChart"></canvas>
+                                </div>
+                            </div>
+                            <div class="performance-metrics">
+                                <h3>Performance Analysis</h3>
+                                <div class="metric-item">
+                                    <label>Inertia Matching Ratio:</label>
+                                    <div class="ratio-indicator">
+                                        <span id="inertiaRatio">1:1</span>
+                                        <div class="ratio-status" id="ratioStatus">Optimal</div>
+                                    </div>
+                                </div>
+                                <div class="metric-item">
+                                    <label>Temperature Rise:</label>
+                                    <span id="tempRise">25°C</span>
+                                </div>
+                                <div class="metric-item">
+                                    <label>Energy per Cycle:</label>
+                                    <span id="energyPerCycle">0.1 kWh</span>
+                                </div>
+                                <div class="metric-item">
+                                    <label>Motor Utilization:</label>
+                                    <span id="motorUtilization">65%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <div class="navigation-buttons">
+            <button class="btn btn--secondary" id="prevBtn" onclick="previousStep()" disabled>Previous</button>
+            <button class="btn btn--primary" id="nextBtn" onclick="nextStep()">Next</button>
+            <button class="btn btn--outline" id="exportBtn" onclick="exportResults()" style="display: none;">Export Results</button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
